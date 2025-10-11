@@ -79,7 +79,10 @@ export function LinkHoverPreview({
     <div className="group relative">
       <HoverCard openDelay={300} closeDelay={100}>
         <HoverCardTrigger asChild>{children}</HoverCardTrigger>
-        <HoverCardContent className="w-80 p-0 bg-white/[0.04] border-white/10" side="right">
+        <HoverCardContent
+          className="w-80 p-0 bg-violet-500/[0.1] border-white/10 shadow-2xl backdrop-blur-md"
+          side="right"
+        >
           <div className="p-4 space-y-3">
             {/* Header with favicon and title */}
             <div className="flex items-start gap-3">
@@ -89,13 +92,17 @@ export function LinkHoverPreview({
                   alt=""
                   className="w-5 h-5 rounded-sm shrink-0 mt-0.5"
                   onError={(e) => {
-                    e.currentTarget.style.display = "none"
+                    e.currentTarget.style.display = "none";
                   }}
                 />
               )}
               <div className="min-w-0 flex-1">
-                <h4 className="font-semibold text-sm leading-tight text-slate-100">{link.title}</h4>
-                <p className="text-xs text-slate-300/70 mt-1">{new URL(link.url).hostname}</p>
+                <h4 className="font-semibold text-sm leading-tight text-slate-100">
+                  {link.title}
+                </h4>
+                <p className="text-xs text-slate-300/70 mt-1">
+                  {new URL(link.url).hostname}
+                </p>
               </div>
             </div>
 
@@ -113,7 +120,9 @@ export function LinkHoverPreview({
 
             {/* Description */}
             {link.description && (
-              <p className="text-xs text-slate-300/80 leading-relaxed line-clamp-3">{link.description}</p>
+              <p className="text-xs text-slate-300/80 leading-relaxed line-clamp-3">
+                {link.description}
+              </p>
             )}
 
             {/* Tags */}
@@ -129,7 +138,10 @@ export function LinkHoverPreview({
                   </Badge>
                 ))}
                 {link.tags.length > 3 && (
-                  <Badge variant="outline" className="text-xs px-2 py-0.5 border-white/20 text-slate-300">
+                  <Badge
+                    variant="outline"
+                    className="text-xs px-2 py-0.5 border-white/20 text-slate-300"
+                  >
                     +{link.tags.length - 3}
                   </Badge>
                 )}
@@ -148,7 +160,9 @@ export function LinkHoverPreview({
             {collection && (
               <div className="flex items-center gap-2">
                 <span className="text-xs text-slate-300/70">Collection:</span>
-                <Badge className="text-xs px-2 py-0.5 bg-violet-500/20 text-violet-300">{collection.name}</Badge>
+                <Badge className="text-xs px-2 py-0.5 bg-violet-500/20 text-violet-300">
+                  {collection.name}
+                </Badge>
               </div>
             )}
 
@@ -158,8 +172,8 @@ export function LinkHoverPreview({
                 size="sm"
                 className="flex-1 bg-violet-600 hover:bg-violet-500 text-white"
                 onClick={() => {
-                  onLinkClick(link)
-                  window.open(link.url, "_blank")
+                  onLinkClick(link);
+                  window.open(link.url, "_blank");
                 }}
               >
                 <ExternalLink className="w-3 h-3 mr-1" />
@@ -181,12 +195,22 @@ export function LinkHoverPreview({
       <div className="absolute right-2 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 transition-opacity z-10">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button size="sm" variant="ghost" className="h-8 w-8 p-0 bg-white/10 hover:bg-white/20 text-slate-300">
+            <Button
+              size="sm"
+              variant="ghost"
+              className="h-8 w-8 p-0 bg-white/10 hover:bg-white/20 text-slate-300"
+            >
               <MoreHorizontal className="w-4 h-4" />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent className="bg-white/[0.04] border-white/10" align="end">
-            <DropdownMenuItem onClick={handleCopyUrl} className="text-slate-300 hover:bg-white/10 focus:bg-white/10">
+          <DropdownMenuContent
+            className="bg-white/[0.04] border-white/10"
+            align="end"
+          >
+            <DropdownMenuItem
+              onClick={handleCopyUrl}
+              className="text-slate-300 hover:bg-white/10 focus:bg-white/10"
+            >
               {copied ? (
                 <>
                   <Check className="w-4 h-4 mr-2 text-emerald-300" />
@@ -207,7 +231,9 @@ export function LinkHoverPreview({
               Edit
             </DropdownMenuItem>
             <DropdownMenuItem
-              onClick={() => onTogglePin(link._id?.toString() || "", link.isPinned || false)}
+              onClick={() =>
+                onTogglePin(link._id?.toString() || "", link.isPinned || false)
+              }
               className="text-slate-300 hover:bg-white/10 focus:bg-white/10"
             >
               {link.isPinned ? (
@@ -237,11 +263,16 @@ export function LinkHoverPreview({
                 {collections.map((col) => (
                   <DropdownMenuItem
                     key={col._id?.toString()}
-                    onClick={() => handleMoveToCollection(col._id?.toString() || "")}
+                    onClick={() =>
+                      handleMoveToCollection(col._id?.toString() || "")
+                    }
                     className="text-slate-300 hover:bg-white/10 focus:bg-white/10"
                   >
                     <div className="flex items-center gap-2">
-                      <div className="h-3 w-3 rounded-full" style={{ backgroundColor: col.color }} />
+                      <div
+                        className="h-3 w-3 rounded-full"
+                        style={{ backgroundColor: col.color }}
+                      />
                       {col.name}
                     </div>
                   </DropdownMenuItem>
@@ -250,8 +281,8 @@ export function LinkHoverPreview({
             </DropdownMenuSub>
             <DropdownMenuItem
               onClick={() => {
-                onLinkClick(link)
-                window.open(link.url, "_blank")
+                onLinkClick(link);
+                window.open(link.url, "_blank");
               }}
               className="text-slate-300 hover:bg-white/10 focus:bg-white/10"
             >
@@ -270,5 +301,5 @@ export function LinkHoverPreview({
         </DropdownMenu>
       </div>
     </div>
-  )
+  );
 }

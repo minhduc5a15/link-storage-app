@@ -1,22 +1,22 @@
-"use client"
+"use client";
 
-import { useEffect, useMemo } from "react"
-import { useSearchParams } from "next/navigation"
-import { AddLinkDialog } from "@/components/add-link-dialog"
-import { EditLinkDialog } from "@/components/edit-link-dialog"
-import { LinkPreviewModal } from "@/components/link-preview-modal"
-import { ImportExportDialog } from "@/components/import-export-dialog"
-import { LinkHoverPreview } from "@/components/link-hover-preview"
-import { useAuth } from "@/components/auth-provider"
-import { useLinkStore } from "@/lib/store"
-import { useLinks } from "@/lib/hooks/use-links"
-import { useCollections } from "@/lib/hooks/use-collections"
-import { useLinkActions } from "@/lib/hooks/use-link-actions"
-import type { Link } from "@/lib/types"
+import { useEffect, useMemo } from "react";
+import { useSearchParams } from "next/navigation";
+import { AddLinkDialog } from "@/components/add-link-dialog";
+import { EditLinkDialog } from "@/components/edit-link-dialog";
+import { LinkPreviewModal } from "@/components/link-preview-modal";
+import { ImportExportDialog } from "@/components/import-export-dialog";
+import { LinkHoverPreview } from "@/components/link-hover-preview";
+import { useAuth } from "@/components/auth-provider";
+import { useLinkStore } from "@/lib/store";
+import { useLinks } from "@/lib/hooks/use-links";
+import { useCollections } from "@/lib/hooks/use-collections";
+import { useLinkActions } from "@/lib/hooks/use-link-actions";
+import type { Link } from "@/lib/types";
 
 export default function LinksPage() {
-  const { admin, isLoading: authLoading } = useAuth()
-  const searchParams = useSearchParams()
+  const { admin, isLoading: authLoading } = useAuth();
+  const searchParams = useSearchParams();
 
   const {
     searchTerm,
@@ -29,18 +29,18 @@ export default function LinksPage() {
     setEditingLink,
     previewLink,
     setPreviewLink,
-  } = useLinkStore()
+  } = useLinkStore();
 
-  const { links, isLoading: linksLoading } = useLinks()
-  const { collections } = useCollections()
-  const { deleteLink, togglePin, trackClick, updateLink } = useLinkActions()
+  const { links, isLoading: linksLoading } = useLinks();
+  const { collections } = useCollections();
+  const { deleteLink, togglePin, trackClick, updateLink } = useLinkActions();
 
   useEffect(() => {
-    const search = searchParams.get("search")
+    const search = searchParams.get("search");
     if (search) {
-      setSearchTerm(search)
+      setSearchTerm(search);
     }
-  }, [searchParams, setSearchTerm])
+  }, [searchParams, setSearchTerm]);
 
   const filteredLinks = useMemo(() => {
     return links
@@ -49,26 +49,30 @@ export default function LinksPage() {
           link.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
           link.description?.toLowerCase().includes(searchTerm.toLowerCase()) ||
           link.url.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          link.tags?.some((tag) => tag.toLowerCase().includes(searchTerm.toLowerCase()))
+          link.tags?.some((tag) =>
+            tag.toLowerCase().includes(searchTerm.toLowerCase())
+          );
 
-        return matchesSearch
+        return matchesSearch;
       })
       .sort((a, b) => {
-        if (a.isPinned && !b.isPinned) return -1
-        if (!a.isPinned && b.isPinned) return 1
+        if (a.isPinned && !b.isPinned) return -1;
+        if (!a.isPinned && b.isPinned) return 1;
 
-        return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-      })
-  }, [links, searchTerm])
+        return (
+          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+        );
+      });
+  }, [links, searchTerm]);
 
   const handleLinkClick = async (link: Link) => {
-    await trackClick(link._id?.toString() || "")
-  }
+    await trackClick(link._id?.toString() || "");
+  };
 
   const handleUpdateLink = async (updatedLink: Link) => {
-    await updateLink(updatedLink)
-    setEditingLink(null)
-  }
+    await updateLink(updatedLink);
+    setEditingLink(null);
+  };
 
   if (authLoading || linksLoading) {
     return (
@@ -78,11 +82,11 @@ export default function LinksPage() {
           <p className="text-slate-300">Loading...</p>
         </div>
       </div>
-    )
+    );
   }
 
   if (!admin) {
-    return null
+    return null;
   }
 
   return (
@@ -90,9 +94,12 @@ export default function LinksPage() {
       {searchTerm && (
         <div className="rounded-lg bg-violet-500/10 border border-violet-500/20 p-3">
           <p className="text-sm text-violet-300">
-            Showing {filteredLinks.length} result{filteredLinks.length !== 1 ? "s" : ""} for "{searchTerm}"
+            Showing {filteredLinks.length} result
+            {filteredLinks.length !== 1 ? "s" : ""} for "{searchTerm}"
             {filteredLinks.length === 0 && (
-              <span className="ml-2 text-slate-300/70">- Try different keywords or check your spelling</span>
+              <span className="ml-2 text-slate-300/70">
+                - Try different keywords or check your spelling
+              </span>
             )}
           </p>
         </div>
@@ -122,10 +129,12 @@ export default function LinksPage() {
                   onTogglePin={togglePin}
                   onLinkClick={handleLinkClick}
                 >
-                  <tr className="hover:bg-white/5 transition-colors">
+                  <tr className="hover:bg-white/9 transition-colors cursor-pointer">
                     <td className="px-4 py-3">
                       <div className="font-medium">{link.title}</div>
-                      <div className="text-xs text-slate-300/70">{link.description}</div>
+                      <div className="text-xs text-slate-300/70">
+                        {link.description}
+                      </div>
                     </td>
                     <td className="px-4 py-3">
                       <a
@@ -135,20 +144,32 @@ export default function LinksPage() {
                         className="text-sky-300 hover:text-sky-200 underline decoration-dotted"
                         onClick={() => handleLinkClick(link)}
                       >
-                        {link.url.length > 40 ? `${link.url.slice(0, 40)}...` : link.url}
+                        {link.url.length > 40
+                          ? `${link.url.slice(0, 40)}...`
+                          : link.url}
                       </a>
                     </td>
                     <td className="px-4 py-3">
                       <span className="px-2 py-1 rounded-lg text-xs bg-violet-500/20 text-violet-300">
-                        {collections.find((c) => c._id === link.collectionId)?.name || "Uncategorized"}
+                        {collections.find((c) => c._id === link.collectionId)
+                          ?.name || "Uncategorized"}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-right font-semibold">{link.clickCount || 0}</td>
+                    <td className="px-4 py-3 text-right font-semibold">
+                      {link.clickCount || 0}
+                    </td>
                     <td className="px-4 py-3 text-center">
                       <button
-                        onClick={() => togglePin(link._id?.toString() || "", link.isPinned || false)}
+                        onClick={() =>
+                          togglePin(
+                            link._id?.toString() || "",
+                            link.isPinned || false
+                          )
+                        }
                         className={`inline-grid place-items-center h-8 w-8 rounded-lg ${
-                          link.isPinned ? "bg-amber-500/20 text-amber-300" : "bg-white/5 text-slate-300/70"
+                          link.isPinned
+                            ? "bg-amber-500/20 text-amber-300"
+                            : "bg-white/5 text-slate-300/70"
                         } hover:bg-white/10`}
                       >
                         <svg viewBox="0 0 24 24" className="w-4 h-4">
@@ -183,7 +204,11 @@ export default function LinksPage() {
         </div>
       </div>
 
-      <AddLinkDialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen} selectedCollectionId={null} />
+      <AddLinkDialog
+        open={isAddDialogOpen}
+        onOpenChange={setIsAddDialogOpen}
+        selectedCollectionId={null}
+      />
 
       {editingLink && (
         <EditLinkDialog
@@ -210,5 +235,5 @@ export default function LinksPage() {
         onLinksImported={() => {}}
       />
     </div>
-  )
+  );
 }
