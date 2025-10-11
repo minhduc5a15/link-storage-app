@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Link Storage Admin Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root { --bg1: #0b1020; --bg2: #151a33; --brand: #7c3aed; }
+    html, body { height: 100%; }
+    body { font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji"; }
+    /* Smooth scroll for internal navigation feel */
+    html { scroll-behavior: smooth; }
+    /* Small utility for scrollbar */
+    .nice-scroll::-webkit-scrollbar { height: 8px; width: 8px; }
+    .nice-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,.2); border-radius: 8px; }
+    .nice-scroll-dark::-webkit-scrollbar-thumb { background: rgba(0,0,0,.25); }
+    /* Fade + slide for toasts and modals */
+    .fade-in { animation: fadeIn .2s ease-out both; }
+    .pop-in { animation: popIn .2s ease-out both; }
+    @keyframes fadeIn { from {opacity:0} to {opacity:1} }
+    @keyframes popIn { from {opacity:.6; transform: translateY(6px) scale(.98)} to {opacity:1; transform: translateY(0) scale(1)} }
+  </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-slate-950 via-[#0f1633] to-indigo-950 text-slate-100">
+  <!-- App Shell -->
+  <div id="app" class="min-h-screen flex">
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="w-72 shrink-0 bg-[rgba(255,255,255,0.05)] backdrop-blur-xl border-r border-white/10 hidden md:flex flex-col">
+      <div class="px-6 py-5 flex items-center gap-3 border-b border-white/10">
+        <div class="h-10 w-10 rounded-xl bg-violet-600/90 grid place-items-center shadow-lg shadow-violet-900/40">
+          <!-- Logo SVG -->
+          <svg viewBox="0 0 24 24" class="w-6 h-6 text-white">
+            <path fill="currentColor" d="M10.59 13.41a1 1 0 0 1 0-1.41l3.59-3.59a2 2 0 0 1 2.83 2.83l-1.3 1.3l-1.41-1.41l1.3-1.3a.5.5 0 0 0-.71-.71l-3.59 3.59a1 1 0 0 1-1.41 0z"/>
+            <path fill="currentColor" d="M13.41 10.59a1 1 0 0 1 0 1.41l-3.59 3.59a2 2 0 0 1-2.83-2.83l1.3-1.3l1.41 1.41l-1.3 1.3a.5.5 0 0 0 .71.71l3.59-3.59a1 1 0 0 1 1.41 0z"/>
+          </svg>
+        </div>
+        <div>
+          <div class="font-extrabold tracking-tight text-lg">LinkVault</div>
+          <div class="text-xs text-slate-300/70">Admin Dashboard</div>
+        </div>
+      </div>
+
+      <nav class="p-3 space-y-1">
+        <button data-view-btn="dashboard" class="nav-btn w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-white/5 text-slate-200">
+          <span class="inline-grid place-items-center w-8 h-8 rounded-md bg-white/5 text-violet-300">
+            <svg viewBox="0 0 24 24" class="w-4 h-4"><path fill="currentColor" d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+          </span>
+          <span>Tổng quan</span>
+        </button>
+        <button data-view-btn="links" class="nav-btn w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-white/5 text-slate-200">
+          <span class="inline-grid place-items-center w-8 h-8 rounded-md bg-white/5 text-emerald-300">
+            <svg viewBox="0 0 24 24" class="w-4 h-4"><path fill="currentColor" d="M10.59 13.41L9.17 12l4.24-4.24l1.41 1.41L10.59 13.41zM8.46 17H7a5 5 0 0 1 0-10h3v2H7a3 3 0 0 0 0 6h1.46l2-2H7a1 1 0 0 1 0-2h6.46l-5 5zM17 7h-1.46l-2 2H17a1 1 0 0 1 0 2h-6.46l5 5H17a5 5 0 0 0 0-10z"/></svg>
+          </span>
+          <span>Links</span>
+        </button>
+        <button data-view-btn="collections" class="nav-btn w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-white/5 text-slate-200">
+          <span class="inline-grid place-items-center w-8 h-8 rounded-md bg-white/5 text-amber-300">
+            <svg viewBox="0 0 24 24" class="w-4 h-4"><path fill="currentColor" d="M4 6h16v2H4V6zm0 4h10v8H4v-8zm12 0h4v8h-4v-8z"/></svg>
+          </span>
+          <span>Bộ sưu tập</span>
+        </button>
+        <button data-view-btn="analytics" class="nav-btn w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-white/5 text-slate-200">
+          <span class="inline-grid place-items-center w-8 h-8 rounded-md bg-white/5 text-sky-300">
+            <svg viewBox="0 0 24 24" class="w-4 h-4"><path fill="currentColor" d="M3 3h2v18H3V3zm4 10h2v8H7v-8zm4-6h2v14h-2V7zm4 4h2v10h-2V11zm4-6h2v16h-2V5z"/></svg>
+          </span>
+          <span>Phân tích</span>
+        </button>
+        <button data-view-btn="settings" class="nav-btn w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-white/5 text-slate-200">
+          <span class="inline-grid place-items-center w-8 h-8 rounded-md bg-white/5 text-rose-300">
+            <svg viewBox="0 0 24 24" class="w-4 h-4"><path fill="currentColor" d="M12 15.5A3.5 3.5 0 1 1 15.5 12A3.5 3.5 0 0 1 12 15.5m7.43-4.93l1.93-1.5l-2-3.46l-2.28.77a6.94 6.94 0 0 0-1.66-.96l-.35-2.4h-4l-.35 2.4a6.94 6.94 0 0 0-1.66.96l-2.28-.77l-2 3.46l1.93 1.5a7.17 7.17 0 0 0 0 1.92l-1.93 1.5l2 3.46l2.28-.77c.51.4 1.07.73 1.66.96l.35 2.4h4l.35-2.4c.59-.23 1.15-.56 1.66-.96l2.28.77l2-3.46l-1.93-1.5c.05-.32.07-.64.07-.96s-.02-.64-.07-.96z"/></svg>
+          </span>
+          <span>Cài đặt</span>
+        </button>
+      </nav>
+
+      <div class="mt-auto p-4 border-t border-white/10">
+        <div class="p-3 rounded-xl bg-white/[0.04]">
+          <div class="text-xs text-slate-300/80">Dung lượng đã dùng</div>
+          <div class="mt-2 w-full h-2 bg-white/10 rounded-full overflow-hidden">
+            <div id="usageBar" class="h-full bg-violet-500 rounded-full" style="width: 32%"></div>
+          </div>
+          <div class="mt-2 text-[11px] text-slate-300/70">320 / 1,000 links</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <div class="flex-1 flex flex-col">
+      <!-- Top bar -->
+      <header class="sticky top-0 z-30 backdrop-blur-xl bg-[rgba(2,6,23,0.35)] border-b border-white/10">
+        <div class="px-4 md:px-6 py-4 flex items-center gap-3">
+          <button id="mobileMenuBtn" class="md:hidden inline-flex items-center justify-center h-10 w-10 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10">
+            <svg viewBox="0 0 24 24" class="w-5 h-5 text-white"><path fill="currentColor" d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+          </button>
+          <div class="flex-1 flex items-center gap-3">
+            <div class="text-lg md:text-xl font-semibold tracking-tight">
+              <span id="viewTitle">Tổng quan</span>
+            </div>
+            <div class="hidden md:flex items-center gap-2 ml-2 px-2 py-1 rounded-full bg-white/5 border border-white/10 text-[11px] text-slate-300/80">
+              <span class="inline-flex items-center gap-1">
+                <span class="h-2 w-2 rounded-full bg-emerald-400"></span> Live
+              </span>
+              <span class="text-white/30">•</span>
+              <span id="totalLinksBadge">0 links</span>
+            </div>
+          </div>
+
+          <form id="searchForm" class="hidden md:flex items-center gap-2 max-w-xl w-full" autocomplete="off">
+            <div class="flex-1 relative">
+              <input id="searchInput" type="search" placeholder="Tìm theo tiêu đề, URL hoặc tag..."
+                     class="w-full rounded-xl bg-white/5 border border-white/10 px-4 py-2.5 pr-10 placeholder:text-slate-300/60 focus:outline-none focus:ring-2 focus:ring-violet-500/50 text-slate-100">
+              <span class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-300/70">
+                <svg viewBox="0 0 24 24" class="w-5 h-5"><path fill="currentColor" d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5A6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79L20 21.5L21.5 20l-6-6zM9.5 14C7 14 5 12 5 9.5S7 5 9.5 5S14 7 14 9.5S12 14 9.5 14z"/></svg>
+              </span>
+            </div>
+          </form>
+
+          <div class="flex items-center gap-2">
+            <button id="newLinkBtn" class="inline-flex items-center gap-2 rounded-xl bg-violet-600 hover:bg-violet-500 active:bg-violet-700 text-white px-3.5 py-2.5 shadow-lg shadow-violet-900/30">
+              <svg viewBox="0 0 24 24" class="w-4 h-4"><path fill="currentColor" d="M11 11V6h2v5h5v2h-5v5h-2v-5H6v-2z"/></svg>
+              <span class="font-medium">+ Link mới</span>
+            </button>
+
+            <div class="relative">
+              <button id="userBtn" class="h-10 w-10 rounded-full bg-white/10 border border-white/10 hover:bg-white/15 flex items-center justify-center">
+                <span class="text-sm font-semibold">AD</span>
+              </button>
+              <div id="userMenu" class="hidden absolute right-0 mt-2 w-52 p-2 bg-[rgba(15,23,42,0.95)] border border-white/10 rounded-xl shadow-xl">
+                <div class="px-3 py-2 text-sm text-slate-300/80">Admin</div>
+                <button id="exportBtn" class="w-full text-left px-3 py-2 rounded-lg hover:bg-white/5">Xuất dữ liệu (JSON)</button>
+                <button id="importBtn" class="w-full text-left px-3 py-2 rounded-lg hover:bg-white/5">Nhập dữ liệu</button>
+                <button id="clearBtn" class="w-full text-left px-3 py-2 rounded-lg hover:bg-white/5 text-rose-300">Xóa toàn bộ dữ liệu</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Content -->
+      <main class="flex-1 p-4 md:p-6 space-y-6">
+
+        <!-- Dashboard -->
+        <section id="view-dashboard" class="space-y-6">
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <!-- Card -->
+            <div class="rounded-2xl bg-white/[0.04] border border-white/10 p-5">
+              <div class="flex items-center justify-between">
+                <div>
+                  <div class="text-sm text-slate-300/80">Tổng số link</div>
+                  <div id="stat-totalLinks" class="mt-2 text-3xl font-bold">0</div>
+                </div>
+                <div class="h-12 w-12 rounded-xl bg-violet-500/20 text-violet-300 grid place-items-center">
+                  <svg viewBox="0 0 24 24" class="w-6 h-6"><path fill="currentColor" d="M17 7H7a2 2 0 0 0-2 2v8h2v-2h10v2h2V9a2 2 0 0 0-2-2m0 6H7V9h10v4M3 19h18v2H3z"/></svg>
+                </div>
+              </div>
+            </div>
+            <div class="rounded-2xl bg-white/[0.04] border border-white/10 p-5">
+              <div class="flex items-center justify-between">
+                <div>
+                  <div class="text-sm text-slate-300/80">Tổng lượt click</div>
+                  <div id="stat-totalClicks" class="mt-2 text-3xl font-bold">0</div>
+                </div>
+                <div class="h-12 w-12 rounded-xl bg-emerald-500/20 text-emerald-300 grid place-items-center">
+                  <svg viewBox="0 0 24 24" class="w-6 h-6"><path fill="currentColor" d="M3 13h2v-2H3v2m4 0h2V7H7v6m4 0h2V3h-2v10m4 0h2V9h-2v4m4 0h2V5h-2v8z"/></svg>
+                </div>
+              </div>
+            </div>
+            <div class="rounded-2xl bg-white/[0.04] border border-white/10 p-5">
+              <div class="flex items-center justify-between">
+                <div>
+                  <div class="text-sm text-slate-300/80">Bộ sưu tập</div>
+                  <div id="stat-collections" class="mt-2 text-3xl font-bold">0</div>
+                </div>
+                <div class="h-12 w-12 rounded-xl bg-amber-500/20 text-amber-300 grid place-items-center">
+                  <svg viewBox="0 0 24 24" class="w-6 h-6"><path fill="currentColor" d="M4 4h18v2H4zM4 8h18v2H4zM4 12h18v2H4zM4 16h10v2H4z"/></svg>
+                </div>
+              </div>
+            </div>
+            <div class="rounded-2xl bg-white/[0.04] border border-white/10 p-5">
+              <div class="flex items-center justify-between">
+                <div>
+                  <div class="text-sm text-slate-300/80">Tags</div>
+                  <div id="stat-tags" class="mt-2 text-3xl font-bold">0</div>
+                </div>
+                <div class="h-12 w-12 rounded-xl bg-sky-500/20 text-sky-300 grid place-items-center">
+                  <svg viewBox="0 0 24 24" class="w-6 h-6"><path fill="currentColor" d="M5.5 7A1.5 1.5 0 1 0 7 8.5A1.5 1.5 0 0 0 5.5 7m5.5 0l9 9l-6 6l-9-9V7z"/></svg>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 xl:grid-cols-3 gap-4">
+            <div class="xl:col-span-2 rounded-2xl bg-white/[0.04] border border-white/10 p-5">
+              <div class="flex items-center justify-between">
+                <div class="font-semibold">Top links theo lượt click</div>
+                <button data-view-btn="links" class="text-violet-300 hover:text-violet-200 text-sm">Quản lý links →</button>
+              </div>
+              <div id="topLinksList" class="mt-4 space-y-2"></div>
+            </div>
+            <div class="rounded-2xl bg-white/[0.04] border border-white/10 p-5">
+              <div class="font-semibold">Clicks theo bộ sưu tập</div>
+              <div id="collectionChart" class="mt-4 space-y-3"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Links -->
+        <section id="view-links" class="hidden space-y-4">
+          <!-- Filters -->
+          <div class="rounded-2xl bg-white/[0.04] border border-white/10 p-4">
+            <div class="flex flex-col lg:flex-row gap-3 items-stretch lg:items-center">
+              <div class="flex-1">
+                <input id="linksSearch" type="search" placeholder="Tìm kiếm nhanh..."
+                       class="w-full rounded-xl bg-white/5 border border-white/10 px-4 py-2.5 placeholder:text-slate-300/60 focus:outline-none focus:ring-2 focus:ring-violet-500/50 text-slate-100">
+              </div>
+              <div class="grid grid-cols-2 md:grid-cols-4 gap-2">
+                <select id="filterCollection" class="rounded-xl bg-white/5 border border-white/10 px-3 py-2.5 focus:outline-none">
+                  <option value="">Tất cả bộ sưu tập</option>
+                </select>
+                <select id="filterTag" class="rounded-xl bg-white/5 border border-white/10 px-3 py-2.5 focus:outline-none">
+                  <option value="">Tất cả tags</option>
+                </select>
+                <select id="filterVisibility" class="rounded-xl bg-white/5 border border-white/10 px-3 py-2.5 focus:outline-none">
+                  <option value="">Hiển thị (tất cả)</option>
+                  <option value="public">Công khai</option>
+                  <option value="private">Riêng tư</option>
+                </select>
+                <button id="filterFav" class="rounded-xl bg-white/5 border border-white/10 px-3 py-2.5 hover:bg-white/10 flex items-center justify-center gap-2 text-amber-300">
+                  <svg viewBox="0 0 24 24" class="w-4 h-4"><path fill="currentColor" d="m12 17.27l6.18 3.73l-1.64-7.03L21 9.24l-7.19-.61L12 2L10.19 8.63L3 9.24l4.46 4.73L5.82 21z"/></svg>
+                  Ưu tiên
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Actions -->
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <button id="selectAllBtn" class="rounded-lg px-3 py-2 bg-white/5 border border-white/10 hover:bg-white/10 text-sm">Chọn tất cả</button>
+              <button id="clearSelectionBtn" class="rounded-lg px-3 py-2 bg-white/5 border border-white/10 hover:bg-white/10 text-sm">Bỏ chọn</button>
+              <button id="deleteSelectedBtn" class="rounded-lg px-3 py-2 bg-rose-600/90 hover:bg-rose-500 text-sm">Xóa đã chọn</button>
+            </div>
+            <div>
+              <select id="sortBy" class="rounded-xl bg-white/5 border border-white/10 px-3 py-2.5">
+                <option value="createdAt:desc">Mới nhất</option>
+                <option value="title:asc">Tiêu đề A→Z</option>
+                <option value="title:desc">Tiêu đề Z→A</option>
+                <option value="clicks:desc">Lượt click giảm dần</option>
+                <option value="clicks:asc">Lượt click tăng dần</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Table -->
+          <div class="rounded-2xl bg-white/[0.04] border border-white/10 overflow-hidden">
+            <div class="overflow-auto nice-scroll">
+              <table class="min-w-full text-sm">
+                <thead class="bg-white/5 text-slate-300/80">
+                  <tr>
+                    <th class="text-left px-4 py-3 w-10"><input id="headerSelect" type="checkbox" class="h-4 w-4 accent-violet-600"></th>
+                    <th class="text-left px-4 py-3">Tiêu đề</th>
+                    <th class="text-left px-4 py-3">URL</th>
+                    <th class="text-left px-4 py-3">Tags</th>
+                    <th class="text-left px-4 py-3">Bộ sưu tập</th>
+                    <th class="text-right px-4 py-3">Clicks</th>
+                    <th class="text-center px-4 py-3">Hiển thị</th>
+                    <th class="text-center px-4 py-3">Ưu tiên</th>
+                    <th class="text-right px-4 py-3">Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody id="linksTbody" class="divide-y divide-white/10"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Collections -->
+        <section id="view-collections" class="hidden space-y-4">
+          <div class="flex items-center justify-between">
+            <div class="font-semibold text-lg">Quản lý Bộ sưu tập</div>
+            <button id="newCollectionBtn" class="inline-flex items-center gap-2 rounded-xl bg-amber-500/90 hover:bg-amber-400 text-black px-3.5 py-2.5">
+              <svg viewBox="0 0 24 24" class="w-4 h-4"><path fill="currentColor" d="M11 11V6h2v5h5v2h-5v5h-2v-5H6v-2z"/></svg>
+              Thêm Bộ sưu tập
+            </button>
+          </div>
+          <div id="collectionsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+        </section>
+
+        <!-- Analytics -->
+        <section id="view-analytics" class="hidden space-y-4">
+          <div class="rounded-2xl bg-white/[0.04] border border-white/10 p-5">
+            <div class="flex items-center justify-between">
+              <div class="font-semibold">Tổng quan lượt click (7 ngày gần nhất)</div>
+              <div class="text-xs text-slate-300/70">Demo nội bộ</div>
+            </div>
+            <div id="sparkline" class="mt-4 h-28 w-full"></div>
+          </div>
+          <div class="rounded-2xl bg-white/[0.04] border border-white/10 p-5">
+            <div class="font-semibold">Top 5 link được click nhiều</div>
+            <div id="analyticsTopLinks" class="mt-4 space-y-2"></div>
+          </div>
+        </section>
+
+        <!-- Settings -->
+        <section id="view-settings" class="hidden space-y-4">
+          <div class="rounded-2xl bg-white/[0.04] border border-white/10 p-5 space-y-4">
+            <div class="font-semibold text-lg">Cài đặt chung</div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <label class="flex items-center justify-between p-4 rounded-xl bg-white/5 border border-white/10">
+                <span class="text-sm">Bật xác minh URL</span>
+                <input id="setting-validateURL" type="checkbox" class="h-5 w-5 accent-violet-600" checked>
+              </label>
+              <label class="flex items-center justify-between p-4 rounded-xl bg-white/5 border border-white/10">
+                <span class="text-sm">Tự động tăng clicks khi mở link</span>
+                <input id="setting-autoClick" type="checkbox" class="h-5 w-5 accent-violet-600" checked>
+              </label>
+            </div>
+            <div class="pt-2">
+              <button id="backupBtn" class="rounded-xl bg-emerald-600/90 hover:bg-emerald-500 px-4 py-2.5">Tải file backup (.json)</button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Mobile Sidebar Drawer -->
+  <div id="drawer" class="fixed inset-0 z-40 hidden">
+    <div id="drawerBackdrop" class="absolute inset-0 bg-black/50"></div>
+    <div class="absolute left-0 top-0 bottom-0 w-72 bg-[rgba(15,23,42,0.98)] border-r border-white/10 p-4 overflow-y-auto nice-scroll pop-in">
+      <div class="flex items-center justify-between">
+        <div class="font-bold">LinkVault</div>
+        <button id="drawerClose" class="h-10 w-10 inline-grid place-items-center rounded-lg bg-white/5 border border-white/10">
+          <svg viewBox="0 0 24 24" class="w-5 h-5"><path fill="currentColor" d="M19 6.41L17.59 5L12 10.59L6.41 5L5 6.41L10.59 12L5 17.59L6.41 19L12 13.41L17.59 19L19 17.59L13.41 12z"/></svg>
+        </button>
+      </div>
+      <nav class="mt-4 space-y-1">
+        <button data-view-btn="dashboard" class="w-full text-left px-3 py-2 rounded-lg hover:bg-white/5">Tổng quan</button>
+        <button data-view-btn="links" class="w-full text-left px-3 py-2 rounded-lg hover:bg-white/5">Links</button>
+        <button data-view-btn="collections" class="w-full text-left px-3 py-2 rounded-lg hover:bg-white/5">Bộ sưu tập</button>
+        <button data-view-btn="analytics" class="w-full text-left px-3 py-2 rounded-lg hover:bg-white/5">Phân tích</button>
+        <button data-view-btn="settings" class="w-full text-left px-3 py-2 rounded-lg hover:bg-white/5">Cài đặt</button>
+      </nav>
+    </div>
+  </div>
+
+  <!-- Link Modal -->
+  <div id="linkModal" class="fixed inset-0 z-50 hidden">
+    <div class="absolute inset-0 bg-black/60 fade-in"></div>
+    <div class="relative max-w-2xl mx-auto mt-10 md:mt-20 bg-[rgba(15,23,42,0.98)] border border-white/10 rounded-2xl p-5 md:p-6 pop-in">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <div id="linkModalTitle" class="text-lg font-semibold">Thêm link</div>
+          <div class="text-sm text-slate-300/70">Điền thông tin chi tiết cho link</div>
+        </div>
+        <button id="linkModalClose" class="h-10 w-10 inline-grid place-items-center rounded-lg bg-white/5 border border-white/10 hover:bg-white/10">
+          <svg viewBox="0 0 24 24" class="w-5 h-5"><path fill="currentColor" d="M19 6.41L17.59 5L12 10.59L6.41 5L5 6.41L10.59 12L5 17.59L6.41 19L12 13.41L17.59 19L19 17.59L13.41 12z"/></svg>
+        </button>
+      </div>
+      <form id="linkForm" class="mt-4 space-y-4" autocomplete="off">
+        <input type="hidden" id="linkId" />
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <label class="block">
+            <div class="text-sm mb-1">Tiêu đề</div>
+            <input id="fTitle" required placeholder="VD: Trang chủ Canva"
+                   class="w-full rounded-xl bg-white/5 border border-white/10 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-violet-500/50">
+          </label>
+          <label class="block">
+            <div class="text-sm mb-1">URL</div>
+            <input id="fUrl" required placeholder="https://..."
+                   class="w-full rounded-xl bg-white/5 border border-white/10 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-violet-500/50">
+          </label>
+        </div>
+        <label class="block">
+          <div class="text-sm mb-1">Mô tả</div>
+          <textarea id="fDesc" rows="3" placeholder="Ghi chú ngắn..."
+                    class="w-full rounded-xl bg-white/5 border border-white/10 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-violet-500/50"></textarea>
+        </label>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <label class="block">
+            <div class="text-sm mb-1">Bộ sưu tập</div>
+            <select id="fCollection" class="w-full rounded-xl bg-white/5 border border-white/10 px-3 py-2.5"></select>
+          </label>
+          <label class="block md:col-span-2">
+            <div class="text-sm mb-1">Tags</div>
+            <div class="rounded-xl bg-white/5 border border-white/10 p-2">
+              <div id="tagChips" class="flex flex-wrap gap-2 mb-2"></div>
+              <input id="tagInput" placeholder="Nhập tag và Enter"
+                     class="w-full bg-transparent outline-none px-2 py-1.5 placeholder:text-slate-300/60">
+            </div>
+          </label>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <label class="flex items-center justify-between p-3 rounded-xl bg-white/5 border border-white/10">
+            <span class="text-sm">Công khai</span>
+            <select id="fVisibility" class="rounded-lg bg-white/5 border border-white/10 px-2 py-1.5">
+              <option value="public">Public</option>
+              <option value="private">Private</option>
+            </select>
+          </label>
+          <label class="flex items-center justify-between p-3 rounded-xl bg-white/5 border border-white/10">
+            <span class="text-sm">Đánh dấu ưu tiên</span>
+            <input id="fFav" type="checkbox" class="h-5 w-5 accent-amber-500">
+          </label>
+          <label class="flex items-center justify-between p-3 rounded-xl bg-white/5 border border-white/10">
+            <span class="text-sm">Đếm clicks</span>
+            <input id="fClicks" type="number" min="0" value="0" class="w-24 rounded-lg bg-white/5 border border-white/10 px-2 py-1.5">
+          </label>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" id="linkDeleteBtn" class="hidden mr-auto rounded-xl bg-rose-600/90 hover:bg-rose-500 px-4 py-2.5">Xóa</button>
+          <button type="button" id="linkModalCancel" class="rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 px-4 py-2.5">Hủy</button>
+          <button type="submit" class="rounded-xl bg-violet-600 hover:bg-violet-500 px-4 py-2.5">Lưu</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Collection Modal -->
+  <div id="collectionModal" class="fixed inset-0 z-50 hidden">
+    <div class="absolute inset-0 bg-black/60 fade-in"></div>
+    <div class="relative max-w-md mx-auto mt-24 bg-[rgba(15,23,42,0.98)] border border-white/10 rounded-2xl p-5 pop-in">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <div id="collectionModalTitle" class="text-lg font-semibold">Thêm bộ sưu tập</div>
+          <div class="text-sm text-slate-300/70">Nhóm link theo chủ đề</div>
+        </div>
+        <button id="collectionModalClose" class="h-10 w-10 inline-grid place-items-center rounded-lg bg-white/5 border border-white/10 hover:bg-white/10">
+          <svg viewBox="0 0 24 24" class="w-5 h-5"><path fill="currentColor" d="M19 6.41L17.59 5L12 10.59L6.41 5L5 6.41L10.59 12L5 17.59L6.41 19L12 13.41L17.59 19L19 17.59L13.41 12z"/></svg>
+        </button>
+      </div>
+      <form id="collectionForm" class="mt-4 space-y-4">
+        <input type="hidden" id="collectionId" />
+        <label class="block">
+          <div class="text-sm mb-1">Tên</div>
+          <input id="cName" required placeholder="Ví dụ: Học tập"
+                 class="w-full rounded-xl bg-white/5 border border-white/10 px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-amber-500/50">
+        </label>
+        <label class="block">
+          <div class="text-sm mb-1">Màu</div>
+          <input id="cColor" type="color" value="#7c3aed" class="w-16 h-10 rounded-lg bg-white/5 border border-white/10 cursor-pointer">
+        </label>
+        <div class="flex items-center justify-end gap-2">
+          <button type="button" id="collectionDeleteBtn" class="hidden mr-auto rounded-xl bg-rose-600/90 hover:bg-rose-500 px-4 py-2.5">Xóa</button>
+          <button type="button" id="collectionModalCancel" class="rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 px-4 py-2.5">Hủy</button>
+          <button type="submit" class="rounded-xl bg-amber-500/90 hover:bg-amber-400 text-black px-4 py-2.5">Lưu</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toasts -->
+  <div id="toasts" class="fixed bottom-4 right-4 z-50 space-y-2"></div>
+
+  <script>
+    // Simple ID generator
+    const uid = () => Math.random().toString(36).slice(2) + Date.now().toString(36);
+
+    // State
+    const state = {
+      view: 'dashboard',
+      links: [],
+      collections: [],
+      filters: {
+        q: '',
+        collectionId: '',
+        tag: '',
+        visibility: '',
+        favoritesOnly: false,
+        sort: 'createdAt:desc'
+      },
+      selection: new Set(),
+      settings: {
+        validateURL: true,
+        autoClick: true
+      }
+    };
+
+    const els = {
+      viewTitle: document.getElementById('viewTitle'),
+      totalLinksBadge: document.getElementById('totalLinksBadge'),
+      usageBar: document.getElementById('usageBar'),
+      // Views
+      vDashboard: document.getElementById('view-dashboard'),
+      vLinks: document.getElementById('view-links'),
+      vCollections: document.getElementById('view-collections'),
+      vAnalytics: document.getElementById('view-analytics'),
+      vSettings: document.getElementById('view-settings'),
+      // Dashboard stats
+      statTotal: document.getElementById('stat-totalLinks'),
+      statClicks: document.getElementById('stat-totalClicks'),
+      statCols: document.getElementById('stat-collections'),
+      statTags: document.getElementById('stat-tags'),
+      topLinksList: document.getElementById('topLinksList'),
+      collectionChart: document.getElementById('collectionChart'),
+      // Links
+      linksTbody: document.getElementById('linksTbody'),
+      linksSearch: document.getElementById('linksSearch'),
+      filterCollection: document.getElementById('filterCollection'),
+      filterTag: document.getElementById('filterTag'),
+      filterVisibility: document.getElementById('filterVisibility'),
+      filterFav: document.getElementById('filterFav'),
+      headerSelect: document.getElementById('headerSelect'),
+      selectAllBtn: document.getElementById('selectAllBtn'),
+      clearSelectionBtn: document.getElementById('clearSelectionBtn'),
+      deleteSelectedBtn: document.getElementById('deleteSelectedBtn'),
+      sortBy: document.getElementById('sortBy'),
+      // Topbar
+      searchInput: document.getElementById('searchInput'),
+      searchForm: document.getElementById('searchForm'),
+      newLinkBtn: document.getElementById('newLinkBtn'),
+      // User menu
+      userBtn: document.getElementById('userBtn'),
+      userMenu: document.getElementById('userMenu'),
+      exportBtn: document.getElementById('exportBtn'),
+      importBtn: document.getElementById('importBtn'),
+      clearBtn: document.getElementById('clearBtn'),
+      backupBtn: document.getElementById('backupBtn'),
+      // Drawer
+      drawer: document.getElementById('drawer'),
+      drawerBackdrop: document.getElementById('drawerBackdrop'),
+      drawerClose: document.getElementById('drawerClose'),
+      mobileMenuBtn: document.getElementById('mobileMenuBtn'),
+      // Modals
+      linkModal: document.getElementById('linkModal'),
+      linkModalTitle: document.getElementById('linkModalTitle'),
+      linkModalClose: document.getElementById('linkModalClose'),
+      linkModalCancel: document.getElementById('linkModalCancel'),
+      linkDeleteBtn: document.getElementById('linkDeleteBtn'),
+      linkForm: document.getElementById('linkForm'),
+      fId: document.getElementById('linkId'),
+      fTitle: document.getElementById('fTitle'),
+      fUrl: document.getElementById('fUrl'),
+      fDesc: document.getElementById('fDesc'),
+      fCollection: document.getElementById('fCollection'),
+      fVisibility: document.getElementById('fVisibility'),
+      fFav: document.getElementById('fFav'),
+      fClicks: document.getElementById('fClicks'),
+      tagChips: document.getElementById('tagChips'),
+      tagInput: document.getElementById('tagInput'),
+
+      collectionModal: document.getElementById('collectionModal'),
+      collectionModalTitle: document.getElementById('collectionModalTitle'),
+      collectionModalClose: document.getElementById('collectionModalClose'),
+      collectionModalCancel: document.getElementById('collectionModalCancel'),
+      collectionDeleteBtn: document.getElementById('collectionDeleteBtn'),
+      collectionForm: document.getElementById('collectionForm'),
+      cId: document.getElementById('collectionId'),
+      cName: document.getElementById('cName'),
+      cColor: document.getElementById('cColor'),
+      newCollectionBtn: document.getElementById('newCollectionBtn'),
+      collectionsGrid: document.getElementById('collectionsGrid'),
+
+      // Analytics
+      sparkline: document.getElementById('sparkline'),
+      analyticsTopLinks: document.getElementById('analyticsTopLinks'),
+
+      // Settings
+      settingValidateURL: document.getElementById('setting-validateURL'),
+      settingAutoClick: document.getElementById('setting-autoClick'),
+
+      // Misc
+      toasts: document.getElementById('toasts'),
+    };
+
+    // Persistence
+    const STORAGE_KEY = 'linkvault_admin_v1';
+    function save() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        links: state.links,
+        collections: state.collections,
+        settings: state.settings
+      }));
+    }
+    function load() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        try {
+          const parsed = JSON.parse(raw);
+          state.links = parsed.links || [];
+          state.collections = parsed.collections || [];
+          state.settings = Object.assign(state.settings, parsed.settings || {});
+          return;
+        } catch {}
+      }
+      seed();
+      save();
+    }
+    function seed() {
+      const col1 = { id: uid(), name: 'Công việc', color: '#7c3aed' };
+      const col2 = { id: uid(), name: 'Học tập', color: '#06b6d4' };
+      const col3 = { id: uid(), name: 'Công nghệ', color: '#f59e0b' };
+      state.collections = [
+        { id: 'unsorted', name: 'Chưa phân loại', color: '#64748b' },
+        col1, col2, col3
+      ];
+      const now = Date.now();
+      state.links = [
+        { id: uid(), title: 'Canva', url: 'https://www.canva.com', description: 'Thiết kế dễ dàng', tags: ['design','tool'], collectionId: col1.id, clicks: 24, favorite: true, visibility: 'public', createdAt: now-86400000*1 },
+        { id: uid(), title: 'MDN Web Docs', url: 'https://developer.mozilla.org', description: 'Tài liệu web', tags: ['web','docs'], collectionId: col3.id, clicks: 40, favorite: true, visibility: 'public', createdAt: now-86400000*2 },
+        { id: uid(), title: 'Coursera', url: 'https://www.coursera.org', description: 'Khóa học online', tags: ['learning'], collectionId: col2.id, clicks: 15, favorite: false, visibility: 'private', createdAt: now-86400000*3 },
+        { id: uid(), title: 'Product Hunt', url: 'https://www.producthunt.com', description: 'Khám phá sản phẩm', tags: ['startup'], collectionId: col1.id, clicks: 9, favorite: false, visibility: 'public', createdAt: now-86400000*4 },
+        { id: uid(), title: 'GitHub', url: 'https://github.com', description: 'Mã nguồn mở', tags: ['code','tool'], collectionId: col3.id, clicks: 62, favorite: true, visibility: 'public', createdAt: now-86400000*5 }
+      ];
+    }
+
+    // Helpers
+    const fmt = {
+      number: (n) => new Intl.NumberFormat('vi-VN').format(n),
+      clip: (t, n=48) => t.length>n ? t.slice(0, n-1)+'…' : t
+    };
+    function showToast(msg, tone='default') {
+      const wrap = document.createElement('div');
+      const tones = {
+        default: 'bg-white/[0.06] border-white/15',
+        success: 'bg-emerald-500/15 border-emerald-400/30 text-emerald-200',
+        danger: 'bg-rose-500/15 border-rose-400/30 text-rose-200',
+        info: 'bg-sky-500/15 border-sky-400/30 text-sky-200'
+      };
+      wrap.className = `fade-in rounded-xl px-4 py-3 border ${tones[tone]||tones.default} backdrop-blur-xl`;
+      wrap.textContent = msg;
+      els.toasts.appendChild(wrap);
+      setTimeout(()=> {
+        wrap.style.opacity = '0';
+        wrap.style.transform = 'translateY(4px)';
+        setTimeout(()=> wrap.remove(), 180);
+      }, 2000);
+    }
+    function openDrawer() { els.drawer.classList.remove('hidden'); }
+    function closeDrawer() { els.drawer.classList.add('hidden'); }
+
+    // Views handling
+    const views = {
+      dashboard: els.vDashboard,
+      links: els.vLinks,
+      collections: els.vCollections,
+      analytics: els.vAnalytics,
+      settings: els.vSettings
+    };
+    function setView(v) {
+      state.view = v;
+      Object.entries(views).forEach(([k, el]) => {
+        if (k === v) el.classList.remove('hidden'); else el.classList.add('hidden');
+      });
+      const titles = {
+        dashboard: 'Tổng quan',
+        links: 'Quản lý Links',
+        collections: 'Bộ sưu tập',
+        analytics: 'Phân tích',
+        settings: 'Cài đặt'
+      };
+      els.viewTitle.textContent = titles[v] || 'Admin';
+      document.querySelectorAll('[data-view-btn]').forEach(btn=>{
+        if (btn.getAttribute('data-view-btn')===v) {
+          btn.classList.add('bg-white/10','border','border-white/10');
+        } else {
+          btn.classList.remove('bg-white/10','border','border-white/10');
+        }
+      });
+      renderAll();
+    }
+
+    // Filters and derive lists
+    function linkMatchesFilters(link) {
+      const { q, collectionId, tag, visibility, favoritesOnly } = state.filters;
+      if (favoritesOnly && !link.favorite) return false;
+      if (collectionId && link.collectionId !== collectionId) return false;
+      if (visibility && link.visibility !== visibility) return false;
+      if (tag && !link.tags.includes(tag)) return false;
+      if (q) {
+        const s = q.toLowerCase();
+        if (!(link.title.toLowerCase().includes(s) || link.url.toLowerCase().includes(s) || link.tags.some(t=>t.toLowerCase().includes(s)))) {
+          return false;
+        }
+      }
+      return true;
+    }
+    function sortLinks(links) {
+      const [key, dir] = state.filters.sort.split(':');
+      const mul = dir === 'asc' ? 1 : -1;
+      return links.slice().sort((a,b)=>{
+        let va = a[key], vb = b[key];
+        if (typeof va === 'string') va = va.toLowerCase();
+        if (typeof vb === 'string') vb = vb.toLowerCase();
+        if (va < vb) return -1*mul;
+        if (va > vb) return 1*mul;
+        return 0;
+      });
+    }
+    function getFilteredLinks() {
+      return sortLinks(state.links.filter(linkMatchesFilters));
+    }
+
+    // Renderers
+    function renderTopBadges() {
+      els.totalLinksBadge.textContent = `${state.links.length} links`;
+      const usagePercent = Math.min(100, Math.round((state.links.length/1000)*100));
+      els.usageBar.style.width = usagePercent + '%';
+    }
+
+    function renderDashboard() {
+      const totalClicks = state.links.reduce((s,l)=>s+l.clicks,0);
+      const allTags = new Set(state.links.flatMap(l=>l.tags));
+      els.statTotal.textContent = fmt.number(state.links.length);
+      els.statClicks.textContent = fmt.number(totalClicks);
+      els.statCols.textContent = fmt.number(state.collections.length);
+      els.statTags.textContent = fmt.number(allTags.size);
+
+      // Top links list
+      const container = els.topLinksList;
+      container.innerHTML = '';
+      const top5 = state.links.slice().sort((a,b)=>b.clicks-a.clicks).slice(0,5);
+      top5.forEach(l=>{
+        const col = state.collections.find(c=>c.id===l.collectionId);
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between gap-3 px-3 py-2 rounded-lg hover:bg-white/5';
+        row.innerHTML = `
+          <div class="min-w-0 flex items-center gap-3">
+            <span class="inline-grid place-items-center w-8 h-8 rounded-lg bg-white/5 text-emerald-300">
+              <svg viewBox="0 0 24 24" class="w-4 h-4"><path fill="currentColor" d="M10.59 13.41L9.17 12l4.24-4.24l1.41 1.41L10.59 13.41zM8.46 17H7a5 5 0 0 1 0-10h3v2H7a3 3 0 0 0 0 6h1.46l2-2H7a1 1 0 0 1 0-2h6.46l-5 5zM17 7h-1.46l-2 2H17a1 1 0 0 1 0 2h-6.46l5 5H17a5 5 0 0 0 0-10z"/></svg>
+            </span>
+            <div class="min-w-0">
+              <div class="font-medium truncate">${l.title}</div>
+              <div class="text-xs text-slate-300/70 truncate">${l.url}</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="inline-flex items-center gap-1 text-amber-300 text-xs">
+              <svg viewBox="0 0 24 24" class="w-3.5 h-3.5"><path fill="currentColor" d="m12 17.27l6.18 3.73l-1.64-7.03L21 9.24l-7.19-.61L12 2L10.19 8.63L3 9.24l4.46 4.73L5.82 21z"/></svg>
+              ${l.favorite ? 'Ưu tiên' : ''}
+            </span>
+            <span class="px-2 py-1 rounded-full text-[11px]" style="background:${(col&&col.color)||'#475569'}20; color:${(col&&col.color)||'#94a3b8'}">${(col&&col.name)||'Chưa phân loại'}</span>
+            <span class="text-sm font-semibold">${fmt.number(l.clicks)} clicks</span>
+          </div>
+        `;
+        container.appendChild(row);
+      });
+
+      // Collection chart (simple bars)
+      els.collectionChart.innerHTML = '';
+      const byCol = {};
+      state.links.forEach(l=> {
+        byCol[l.collectionId] = (byCol[l.collectionId]||0) + l.clicks;
+      });
+      const max = Math.max(1, ...Object.values(byCol));
+      state.collections.forEach(c=>{
+        const v = byCol[c.id] || 0;
+        const bar = document.createElement('div');
+        bar.className = 'flex items-center gap-3';
+        bar.innerHTML = `
+          <div class="w-28 text-sm truncate">${c.name}</div>
+          <div class="flex-1 h-2 rounded-full bg-white/10 overflow-hidden">
+            <div class="h-full rounded-full" style="width:${(v/max)*100}%; background:${c.color}"></div>
+          </div>
+          <div class="w-16 text-right text-sm">${fmt.number(v)}</div>
+        `;
+        els.collectionChart.appendChild(bar);
+      });
+    }
+
+    function renderFiltersOptions() {
+      // Collections
+      els.filterCollection.innerHTML = '<option value="">Tất cả bộ sưu tập</option>';
+      state.collections.forEach(c=>{
+        const opt = document.createElement('option');
+        opt.value = c.id;
+        opt.textContent = c.name;
+        if (state.filters.collectionId === c.id) opt.selected = true;
+        els.filterCollection.appendChild(opt);
+      });
+      // Tags
+      const tags = Array.from(new Set(state.links.flatMap(l=>l.tags))).sort();
+      els.filterTag.innerHTML = '<option value="">Tất cả tags</option>';
+      tags.forEach(t=>{
+        const opt = document.createElement('option');
+        opt.value = t;
+        opt.textContent = t;
+        if (state.filters.tag === t) opt.selected = true;
+        els.filterTag.appendChild(opt);
+      });
+    }
+
+    function renderLinksTable() {
+      const rows = getFilteredLinks();
+      els.linksTbody.innerHTML = '';
+      rows.forEach(l => {
+        const tr = document.createElement('tr');
+        tr.dataset.id = l.id;
+        const col = state.collections.find(c=>c.id===l.collectionId);
+        tr.innerHTML = `
+          <td class="px-4 py-3 align-top">
+            <input data-row-select type="checkbox" class="h-4 w-4 accent-violet-600" ${state.selection.has(l.id)?'checked':''}>
+          </td>
+          <td class="px-4 py-3 align-top">
+            <div class="font-medium">${l.title}</div>
+            <div class="text-xs text-slate-300/70">${l.description ? fmt.clip(l.description, 72) : ''}</div>
+          </td>
+          <td class="px-4 py-3 align-top">
+            <a href="${l.url}" target="_blank" rel="noopener noreferrer" class="text-sky-300 hover:text-sky-200 underline decoration-dotted">${fmt.clip(l.url, 44)}</a>
+          </td>
+          <td class="px-4 py-3 align-top">
+            <div class="flex flex-wrap gap-1.5">
+              ${l.tags.map(t=>`<span class="px-2 py-0.5 rounded-full text-[11px] bg-white/5 border border-white/10">${t}</span>`).join('')}
+            </div>
+          </td>
+          <td class="px-4 py-3 align-top">
+            <span class="px-2 py-1 rounded-lg text-xs" style="background:${(col&&col.color)||'#475569'}20; color:${(col&&col.color)||'#94a3b8'}">${(col&&col.name)||'Chưa phân loại'}</span>
+          </td>
+          <td class="px-4 py-3 align-top text-right font-semibold">${fmt.number(l.clicks)}</td>
+          <td class="px-4 py-3 align-top text-center">
+            <span class="inline-flex items-center gap-1 text-xs ${l.visibility==='public'?'text-emerald-300':'text-slate-300/70'}">
+              <span class="h-2 w-2 rounded-full ${l.visibility==='public'?'bg-emerald-400':'bg-slate-400'}"></span>
+              ${l.visibility}
+            </span>
+          </td>
+          <td class="px-4 py-3 align-top text-center">
+            <button data-toggle-fav class="inline-grid place-items-center h-8 w-8 rounded-lg ${l.favorite?'bg-amber-500/20 text-amber-300':'bg-white/5 text-slate-300/70'} hover:bg-white/10">
+              <svg viewBox="0 0 24 24" class="w-4 h-4"><path fill="currentColor" d="m12 17.27l6.18 3.73l-1.64-7.03L21 9.24l-7.19-.61L12 2L10.19 8.63L3 9.24l4.46 4.73L5.82 21z"/></svg>
+            </button>
+          </td>
+          <td class="px-4 py-3 align-top text-right">
+            <div class="inline-flex items-center gap-1">
+              <button data-open class="rounded-lg px-2.5 py-1.5 bg-white/5 border border-white/10 hover:bg-white/10 text-xs">Mở</button>
+              <button data-copy class="rounded-lg px-2.5 py-1.5 bg-white/5 border border-white/10 hover:bg-white/10 text-xs">Copy</button>
+              <button data-edit class="rounded-lg px-2.5 py-1.5 bg-violet-600/90 hover:bg-violet-500 text-xs">Sửa</button>
+              <button data-delete class="rounded-lg px-2.5 py-1.5 bg-rose-600/90 hover:bg-rose-500 text-xs">Xóa</button>
+            </div>
+          </td>
+        `;
+        // attach events
+        tr.querySelector('[data-row-select]').addEventListener('change', (e)=>{
+          if (e.target.checked) state.selection.add(l.id); else state.selection.delete(l.id);
+        });
+        tr.querySelector('[data-toggle-fav]').addEventListener('click', ()=>{
+          l.favorite = !l.favorite; save(); renderAll();
+        });
+        tr.querySelector('[data-open]').addEventListener('click', ()=>{
+          try { window.open(l.url, '_blank'); } catch {}
+          if (state.settings.autoClick) {
+            l.clicks += 1; save(); renderAll();
+          }
+        });
+        tr.querySelector('[data-copy]').addEventListener('click', async ()=>{
+          try { await navigator.clipboard.writeText(l.url); showToast('Đã copy URL', 'success'); } catch { showToast('Không thể copy', 'danger'); }
+        });
+        tr.querySelector('[data-edit]').addEventListener('click', ()=> openLinkModal(l.id));
+        tr.querySelector('[data-delete]').addEventListener('click', ()=>{
+          if (confirm('Xóa link này?')) {
+            state.links = state.links.filter(x=>x.id!==l.id);
+            state.selection.delete(l.id);
+            save(); renderAll(); showToast('Đã xóa', 'success');
+          }
+        });
+        els.linksTbody.appendChild(tr);
+      });
+    }
+
+    function renderCollections() {
+      els.collectionsGrid.innerHTML = '';
+      const counts = {};
+      state.links.forEach(l => { counts[l.collectionId] = (counts[l.collectionId]||0)+1; });
+      state.collections.forEach(c=>{
+        const card = document.createElement('div');
+        card.className = 'rounded-2xl bg-white/[0.04] border border-white/10 p-5 flex items-start justify-between gap-3';
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="h-3 w-3 rounded-full" style="background:${c.color}"></span>
+              <div class="font-semibold">${c.name}</div>
+            </div>
+            <div class="text-sm text-slate-300/70 mt-1">${fmt.number(counts[c.id]||0)} links</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button data-edit-col class="rounded-lg px-3 py-2 bg-white/5 border border-white/10 hover:bg-white/10 text-xs">Sửa</button>
+            ${c.id!=='unsorted' ? `<button data-delete-col class="rounded-lg px-3 py-2 bg-rose-600/90 hover:bg-rose-500 text-xs">Xóa</button>` : ''}
+          </div>
+        `;
+        card.querySelector('[data-edit-col]').addEventListener('click', ()=> openCollectionModal(c.id));
+        if (c.id!=='unsorted') {
+          card.querySelector('[data-delete-col]').addEventListener('click', ()=>{
+            const using = state.links.some(l=>l.collectionId===c.id);
+            if (using) {
+              if (!confirm('Bộ sưu tập đang có link. Chuyển các link về "Chưa phân loại" và xóa?')) return;
+              state.links.forEach(l=>{ if (l.collectionId===c.id) l.collectionId='unsorted'; });
+            }
+            state.collections = state.collections.filter(x=>x.id!==c.id);
+            save(); renderAll(); showToast('Đã xóa bộ sưu tập', 'success');
+          });
+        }
+        els.collectionsGrid.appendChild(card);
+      });
+    }
+
+    function renderAnalytics() {
+      // Simple sparkline (randomized demo around total clicks trend)
+      const days = 7;
+      const total = state.links.reduce((s,l)=>s+l.clicks,0);
+      const base = Math.max(1, Math.round(total/days));
+      const data = Array.from({length: days}, (_,i)=> Math.max(1, Math.round(base * (0.7 + Math.random()*0.6))));
+      const max = Math.max(...data);
+      const W = els.sparkline.clientWidth || 600, H = 120, pad = 10;
+      const step = (W - pad*2) / (days-1);
+      const points = data.map((v,i)=> [pad + i*step, H - pad - (v/max)*(H - pad*2)]);
+      const path = points.map((p,i)=> (i?'L':'M')+p[0]+','+p[1]).join(' ');
+      els.sparkline.innerHTML = `
+        <svg width="100%" height="${H}" viewBox="0 0 ${W} ${H}">
+          <defs>
+            <linearGradient id="g1" x1="0" x2="0" y1="0" y2="1">
+              <stop offset="0%" stop-color="#7c3aed" stop-opacity="0.6"/>
+              <stop offset="100%" stop-color="#7c3aed" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <path d="${path}" stroke="#a78bfa" stroke-width="2.5" fill="none"/>
+          <path d="${path} L ${W-pad},${H-pad} L ${pad},${H-pad} Z" fill="url(#g1)" opacity=".35"/>
+          ${points.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3" fill="#22d3ee" />`).join('')}
+        </svg>
+      `;
+
+      // Top links
+      const wrap = els.analyticsTopLinks;
+      wrap.innerHTML = '';
+      state.links.slice().sort((a,b)=>b.clicks-a.clicks).slice(0,5).forEach((l,i)=>{
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between px-3 py-2 rounded-lg hover:bg-white/5';
+        row.innerHTML = `
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="w-7 text-center text-slate-300/80">${i+1}.</span>
+            <div class="min-w-0">
+              <div class="font-medium truncate">${l.title}</div>
+              <div class="text-xs text-slate-300/70 truncate">${l.url}</div>
+            </div>
+          </div>
+          <div class="text-sm font-semibold">${fmt.number(l.clicks)} clicks</div>
+        `;
+        wrap.appendChild(row);
+      });
+    }
+
+    function renderSettings() {
+      els.settingValidateURL.checked = !!state.settings.validateURL;
+      els.settingAutoClick.checked = !!state.settings.autoClick;
+    }
+
+    function renderFilterInputs() {
+      els.linksSearch.value = state.filters.q || '';
+      els.filterVisibility.value = state.filters.visibility || '';
+      els.filterFav.classList.toggle('ring-2', state.filters.favoritesOnly);
+      els.filterFav.classList.toggle('ring-amber-400/60', state.filters.favoritesOnly);
+      els.sortBy.value = state.filters.sort;
+      els.headerSelect.checked = false;
+    }
+
+    function renderAll() {
+      renderTopBadges();
+      if (state.view === 'dashboard') renderDashboard();
+      if (state.view === 'links') { renderFiltersOptions(); renderFilterInputs(); renderLinksTable(); }
+      if (state.view === 'collections') renderCollections();
+      if (state.view === 'analytics') renderAnalytics();
+      if (state.view === 'settings') renderSettings();
+      // update selects in forms
+      populateCollectionSelect(els.fCollection);
+    }
+
+    // Modal helpers
+    function openLinkModal(id=null) {
+      els.linkModal.classList.remove('hidden');
+      if (id) {
+        const l = state.links.find(x=>x.id===id);
+        els.linkModalTitle.textContent = 'Sửa link';
+        els.linkDeleteBtn.classList.remove('hidden');
+        els.fId.value = l.id;
+        els.fTitle.value = l.title;
+        els.fUrl.value = l.url;
+        els.fDesc.value = l.description || '';
+        els.fCollection.value = l.collectionId || 'unsorted';
+        els.fVisibility.value = l.visibility || 'public';
+        els.fFav.checked = !!l.favorite;
+        els.fClicks.value = l.clicks || 0;
+        setTagChips(l.tags || []);
+      } else {
+        els.linkModalTitle.textContent = 'Thêm link';
+        els.linkDeleteBtn.classList.add('hidden');
+        els.linkForm.reset();
+        els.fId.value = '';
+        els.fClicks.value = 0;
+        els.fVisibility.value = 'public';
+        els.fCollection.value = 'unsorted';
+        setTagChips([]);
+      }
+      els.tagInput.value = '';
+    }
+    function closeLinkModal() {
+      els.linkModal.classList.add('hidden');
+    }
+
+    function openCollectionModal(id=null) {
+      els.collectionModal.classList.remove('hidden');
+      if (id) {
+        const c = state.collections.find(x=>x.id===id);
+        els.collectionModalTitle.textContent = 'Sửa bộ sưu tập';
+        els.collectionDeleteBtn.classList.toggle('hidden', c.id==='unsorted');
+        els.cId.value = c.id;
+        els.cName.value = c.name;
+        els.cColor.value = c.color || '#7c3aed';
+      } else {
+        els.collectionModalTitle.textContent = 'Thêm bộ sưu tập';
+        els.collectionDeleteBtn.classList.add('hidden');
+        els.collectionForm.reset();
+        els.cId.value = '';
+        els.cColor.value = '#7c3aed';
+      }
+    }
+    function closeCollectionModal() { els.collectionModal.classList.add('hidden'); }
+
+    // Tag chips
+    let currentTags = [];
+    function setTagChips(tags) {
+      currentTags = Array.from(new Set(tags.filter(Boolean).map(t=>t.trim()))); // dedup + clean
+      renderTagChips();
+    }
+    function renderTagChips() {
+      els.tagChips.innerHTML = '';
+      currentTags.forEach((t,i)=>{
+        const chip = document.createElement('span');
+        chip.className = 'inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white/5 border border-white/10 text-xs';
+        chip.innerHTML = `${t} <button class="ml-1 text-slate-300/70 hover:text-rose-300" title="Xóa">✕</button>`;
+        chip.querySelector('button').addEventListener('click', ()=>{ currentTags.splice(i,1); renderTagChips(); });
+        els.tagChips.appendChild(chip);
+      });
+    }
+
+    function populateCollectionSelect(selectEl) {
+      const selected = selectEl.value;
+      selectEl.innerHTML = '';
+      state.collections.forEach(c=>{
+        const opt = document.createElement('option');
+        opt.value = c.id; opt.textContent = c.name;
+        if (selected ? selected===c.id : c.id==='unsorted') opt.selected = true;
+        selectEl.appendChild(opt);
+      });
+    }
+
+    // Validation
+    function isValidURL(url) {
+      try {
+        const u = new URL(url);
+        return ['http:','https:'].includes(u.protocol);
+      } catch { return false; }
+    }
+
+    // Events
+    // Navigation
+    document.querySelectorAll('[data-view-btn]').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        setView(btn.getAttribute('data-view-btn'));
+        closeDrawer();
+      });
+    });
+
+    // Search
+    els.searchForm.addEventListener('submit', (e)=> e.preventDefault());
+    els.searchInput.addEventListener('input', (e)=> {
+      state.filters.q = e.target.value.trim();
+      if (state.view !== 'links') setView('links'); else renderAll();
+    });
+
+    // Links toolbar filters
+    els.linksSearch.addEventListener('input', (e)=> { state.filters.q = e.target.value.trim(); renderAll(); });
+    els.filterCollection.addEventListener('change', (e)=> { state.filters.collectionId = e.target.value; renderAll(); });
+    els.filterTag.addEventListener('change', (e)=> { state.filters.tag = e.target.value; renderAll(); });
+    els.filterVisibility.addEventListener('change', (e)=> { state.filters.visibility = e.target.value; renderAll(); });
+    els.filterFav.addEventListener('click', ()=> { state.filters.favoritesOnly = !state.filters.favoritesOnly; renderAll(); });
+    els.sortBy.addEventListener('change', (e)=> { state.filters.sort = e.target.value; renderAll(); });
+
+    // Selection actions
+    els.headerSelect.addEventListener('change', (e)=> {
+      const rows = getFilteredLinks();
+      if (e.target.checked) rows.forEach(r=> state.selection.add(r.id));
+      else rows.forEach(r=> state.selection.delete(r.id));
+      renderLinksTable();
+    });
+    els.selectAllBtn.addEventListener('click', ()=> {
+      getFilteredLinks().forEach(r=> state.selection.add(r.id)); renderLinksTable();
+    });
+    els.clearSelectionBtn.addEventListener('click', ()=> {
+      state.selection.clear(); renderLinksTable();
+    });
+    els.deleteSelectedBtn.addEventListener('click', ()=> {
+      if (!state.selection.size) return showToast('Chưa chọn link nào', 'info');
+      if (!confirm(`Xóa ${state.selection.size} link đã chọn?`)) return;
+      state.links = state.links.filter(l=> !state.selection.has(l.id));
+      state.selection.clear(); save(); renderAll(); showToast('Đã xóa các link đã chọn', 'success');
+    });
+
+    // New Link
+    els.newLinkBtn.addEventListener('click', ()=> openLinkModal(null));
+
+    // Link Modal events
+    els.linkModalClose.addEventListener('click', closeLinkModal);
+    els.linkModalCancel.addEventListener('click', closeLinkModal);
+    els.linkDeleteBtn.addEventListener('click', ()=>{
+      const id = els.fId.value;
+      if (id && confirm('Xóa link này?')) {
+        state.links = state.links.filter(l=>l.id!==id);
+        save(); closeLinkModal(); renderAll(); showToast('Đã xóa', 'success');
+      }
+    });
+    els.tagInput.addEventListener('keydown', (e)=>{
+      if (e.key === 'Enter' || e.key === ',') {
+        e.preventDefault();
+        const val = els.tagInput.value.trim().replace(/,$/, '');
+        if (val) { currentTags.push(val); currentTags = Array.from(new Set(currentTags)); renderTagChips(); els.tagInput.value=''; }
+      } else if (e.key === 'Backspace' && !els.tagInput.value && currentTags.length) {
+        currentTags.pop(); renderTagChips();
+      }
+    });
+
+    els.linkForm.addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const data = {
+        id: els.fId.value || uid(),
+        title: els.fTitle.value.trim(),
+        url: els.fUrl.value.trim(),
+        description: els.fDesc.value.trim(),
+        tags: currentTags.slice(),
+        collectionId: els.fCollection.value || 'unsorted',
+        visibility: els.fVisibility.value || 'public',
+        favorite: !!els.fFav.checked,
+        clicks: Math.max(0, parseInt(els.fClicks.value || '0', 10)) || 0,
+        createdAt: els.fId.value ? (state.links.find(l=>l.id===els.fId.value)?.createdAt || Date.now()) : Date.now()
+      };
+      if (!data.title) { showToast('Vui lòng nhập tiêu đề', 'danger'); return; }
+      if (!data.url || (state.settings.validateURL && !isValidURL(data.url))) { showToast('URL không hợp lệ', 'danger'); return; }
+      const exists = state.links.findIndex(l=>l.id===data.id);
+      if (exists >= 0) state.links[exists] = data; else state.links.unshift(data);
+      save(); closeLinkModal(); renderAll(); showToast('Đã lưu link', 'success');
+    });
+
+    // Collections modal
+    els.newCollectionBtn.addEventListener('click', ()=> openCollectionModal(null));
+    els.collectionModalClose.addEventListener('click', closeCollectionModal);
+    els.collectionModalCancel.addEventListener('click', closeCollectionModal);
+    els.collectionDeleteBtn.addEventListener('click', ()=>{
+      const id = els.cId.value;
+      if (!id) return;
+      const using = state.links.some(l=>l.collectionId===id);
+      if (using) {
+        if (!confirm('Bộ sưu tập đang có link. Chuyển các link về "Chưa phân loại" và xóa?')) return;
+        state.links.forEach(l=>{ if (l.collectionId===id) l.collectionId='unsorted'; });
+      }
+      state.collections = state.collections.filter(c=>c.id!==id);
+      save(); closeCollectionModal(); renderAll(); showToast('Đã xóa bộ sưu tập', 'success');
+    });
+    els.collectionForm.addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const id = els.cId.value || uid();
+      const name = els.cName.value.trim();
+      const color = els.cColor.value || '#7c3aed';
+      if (!name) return showToast('Vui lòng nhập tên bộ sưu tập', 'danger');
+      const idx = state.collections.findIndex(c=>c.id===id);
+      const data = { id, name, color };
+      if (idx>=0) state.collections[idx] = data; else state.collections.push(data);
+      save(); closeCollectionModal(); renderAll(); showToast('Đã lưu bộ sưu tập', 'success');
+    });
+
+    // User menu
+    els.userBtn.addEventListener('click', ()=> {
+      els.userMenu.classList.toggle('hidden');
+    });
+    document.addEventListener('click', (e)=>{
+      if (!els.userBtn.contains(e.target) && !els.userMenu.contains(e.target)) {
+        els.userMenu.classList.add('hidden');
+      }
+    });
+    // Export / Import / Clear
+    els.exportBtn.addEventListener('click', ()=>{
+      const blob = new Blob([JSON.stringify({links:state.links, collections:state.collections}, null, 2)], {type:'application/json'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'linkvault-export.json';
+      document.body.appendChild(a); a.click();
+      setTimeout(()=> { URL.revokeObjectURL(url); a.remove(); }, 0);
+      showToast('Đã xuất JSON', 'success');
+    });
+    els.importBtn.addEventListener('click', ()=>{
+      const inp = document.createElement('input');
+      inp.type = 'file'; inp.accept = 'application/json';
+      inp.addEventListener('change', ()=>{
+        const file = inp.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const d = JSON.parse(reader.result);
+            if (!d || !Array.isArray(d.links) || !Array.isArray(d.collections)) throw new Error('Invalid file');
+            state.links = d.links; state.collections = d.collections;
+            save(); renderAll(); showToast('Đã nhập dữ liệu', 'success');
+          } catch {
+            showToast('File không hợp lệ', 'danger');
+          }
+        };
+        reader.readAsText(file);
+      });
+      inp.click();
+    });
+    els.clearBtn.addEventListener('click', ()=>{
+      if (!confirm('Xóa toàn bộ dữ liệu?')) return;
+      localStorage.removeItem(STORAGE_KEY);
+      load(); renderAll(); showToast('Đã khởi tạo lại dữ liệu', 'success');
+    });
+
+    // Settings toggles
+    els.settingValidateURL.addEventListener('change', (e)=> { state.settings.validateURL = e.target.checked; save(); showToast('Đã cập nhật', 'success'); });
+    els.settingAutoClick.addEventListener('change', (e)=> { state.settings.autoClick = e.target.checked; save(); showToast('Đã cập nhật', 'success'); });
+    els.backupBtn.addEventListener('click', ()=>{
+      const blob = new Blob([JSON.stringify({links:state.links, collections:state.collections, settings:state.settings}, null, 2)], {type:'application/json'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'linkvault-backup.json';
+      document.body.appendChild(a); a.click();
+      setTimeout(()=> { URL.revokeObjectURL(url); a.remove(); }, 0);
+      showToast('Đã tải backup', 'success');
+    });
+
+    // Drawer
+    els.mobileMenuBtn.addEventListener('click', openDrawer);
+    els.drawerBackdrop.addEventListener('click', closeDrawer);
+    els.drawerClose.addEventListener('click', closeDrawer);
+
+    // Global keyboard: Cmd/Ctrl+K to focus search
+    document.addEventListener('keydown', (e)=>{
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        (state.view==='links' ? els.linksSearch : els.searchInput).focus();
+      }
+    });
+
+    // Init
+    load();
+    setView('dashboard');
+
+    // Resize observer for sparkline responsiveness
+    const ro = new ResizeObserver(()=> { if (state.view==='analytics') renderAnalytics(); });
+    ro.observe(document.body);
+  </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'981ef5e992a004fe',t:'MTc1ODM0NjUzOC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
